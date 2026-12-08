@@ -1,0 +1,32 @@
+{
+  "cpu": "x86_64",
+  "platform": "Linux-4.18.0-553.146.1.el8_10.x86_64-x86_64-with-glibc2.28",
+  "jax": "0.5.2",
+  "optax": "0.2.4",
+  "beta": 1.6981387835801958,
+  "seed": 0,
+  "levels": [
+    2,
+    4,
+    8,
+    16,
+    32,
+    64,
+    128,
+    256,
+    512,
+    1024,
+    2048,
+    4096
+  ],
+  "repeats": 5,
+  "min_block": 0.2,
+  "env": {
+    "SLURM_JOB_ID": "8570388",
+    "SLURM_CPUS_PER_TASK": "4",
+    "OMP_NUM_THREADS": "4",
+    "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false",
+    "JAX_PLATFORMS": "cpu"
+  },
+  "cpu_model": "Intel(R) Xeon(R) Platinum 8362 CPU @ 2.80GHz"
+}

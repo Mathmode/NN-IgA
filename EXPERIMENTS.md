@@ -48,3 +48,25 @@ and the arctan FDM solver (`--solver fdm`). These variants are not
 interchangeable with the five historical table pipelines. The Helmholtz
 contrast-extrapolation and loss-denominator side studies are archived in
 `archive/helmholtz_side_studies/` (their data stay in `data_results/`).
+
+## Revision v3: per-instance comparison and computational cost (Experiment 1)
+
+The per-instance comparison of Section 5.1 runs Algorithm 1 on both objectives with
+`1D/scripts/loss_ablation_1d.py --part alg1 --adam-eps 1e-20` (template
+`slurm_v2/alg1_1d.sbatch` with `ADAM_EPS=1e-20`). The Ritz energy uses an accurate
+load vector, checked by `1D/tests/test_ritz_energy_precision.py`. The results are in
+`data_results_v2/icelake/loss_ablation_v3/`; the prescribed-accuracy timings of
+Table 6 and their provenance are in `data_results_v2/icelake/prescribed_accuracy_eps20/`.
+
+The cost scaling of Section 5.7 times one online prediction, one iteration of
+Algorithm 1 and one training step per sample for N = 2, ..., 4096:
+
+```bash
+python 1D/scripts/cost_scaling_1d.py --degrees 2 --out data_results_v2/icelake/cost_scaling/cost_scaling_1d_p2.csv
+python 1D/scripts/cost_scaling_fig.py --csv data_results_v2/icelake/cost_scaling/cost_scaling_1d_p2.csv \
+  data_results_v2/icelake/cost_scaling/cost_scaling_1d_p3.csv --out-dir figures/cost_scaling
+```
+
+`slurm_v2/cost_scaling_1d.sbatch` runs one array task per degree with the
+environment of the Table 6 timings. The stored CSVs come from Hyperion job 8570387
+(Intel Xeon Platinum 8362, four cores).
