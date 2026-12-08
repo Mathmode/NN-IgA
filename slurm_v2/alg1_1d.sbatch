@@ -21,7 +21,9 @@
 #
 # Submit from the repository root:  mkdir -p logs && sbatch slurm_v2/alg1_1d.sbatch
 # Env: CONDA_ENV (default p1d), PYTHON (default python), SMOKE=1, OUT_DIR
-#      (default data_results_v2/loss_ablation_bounded).
+#      (default data_results_v2/loss_ablation_bounded), ADAM_EPS (default 1e-8).
+# Revision v3 (Ritz stall): rerun with
+#   ADAM_EPS=1e-20 OUT_DIR=data_results_v2/icelake/loss_ablation_eps20 sbatch slurm_v2/alg1_1d.sbatch
 
 set -eo pipefail
 REPO_ROOT="${SLURM_SUBMIT_DIR:-$PWD}"
@@ -47,8 +49,9 @@ if [ "${SMOKE:-0}" = "1" ]; then HI=$(( LO + 1 )); ITERS_LADDER=5; ITERS_PILOT=5
 echo "=== alg1_1d task ${TASK} $(date -Iseconds) host=$(hostname) smoke=${SMOKE:-0} ==="
 if [ "${TASK}" -lt 8 ]; then
     "${PYTHON}" -u 1D/scripts/loss_ablation_1d.py --part alg1 --iters "${ITERS_LADDER}" --out-dir "${OUT_DIR}" \
-        --beta-range "${LO}" "${HI}" --tag "chunk${TASK}"
+        --beta-range "${LO}" "${HI}" --tag "chunk${TASK}" --adam-eps "${ADAM_EPS:-1e-8}"
 else
-    "${PYTHON}" -u 1D/scripts/loss_ablation_1d.py --part pilot --iters "${ITERS_PILOT}" --out-dir "${OUT_DIR}" ${EXTRA}
+    "${PYTHON}" -u 1D/scripts/loss_ablation_1d.py --part pilot --iters "${ITERS_PILOT}" --out-dir "${OUT_DIR}" ${EXTRA} \
+        --adam-eps "${ADAM_EPS:-1e-8}"
 fi
 echo "=== alg1_1d task ${TASK} done $(date -Iseconds) ==="

@@ -9,6 +9,7 @@ import jax.numpy as jnp
 
 from src.config import EPSILON_DENOM, T_SCHEDULE
 from src.nonparametric.discretization import (
+    assemble_reduced_system_accurate_load_from_cache,
     assemble_reduced_system_from_cache,
     build_eval_cache,
     stiffness_quadrature_order,
@@ -18,8 +19,11 @@ from src.parametric.positional_density_network import cell_xi, forward_scalar, g
 
 
 def ritz_energy(theta, p, q_order, h_min, beta):
+    # J(u_h) - J(u) = 1/2 |u - u_h|^2 is many orders of magnitude below |J|, so the load
+    # vector must be accurate to near machine precision: Gauss-Legendre on the regular
+    # elements, exact moments on the singular element at x = 0.
     cache = build_eval_cache(theta, int(p), int(q_order), float(h_min))
-    K, F = assemble_reduced_system_from_cache(cache, int(p), beta)
+    K, F = assemble_reduced_system_accurate_load_from_cache(cache, int(p), beta)
     u = solve_system(K, F)
     return -0.5 * jnp.dot(F, u)
 

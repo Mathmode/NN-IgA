@@ -78,8 +78,8 @@ def normalized_value_and_grad(kind, p, N, beta):
     return lambda theta: vg(theta, b, scale)
 
 
-def adam_minimize(value_and_grad, theta0, iters, T, lr=1e-2, decay=1e-2):
-    opt = optax.adam(optax.exponential_decay(lr, int(iters), decay, end_value=lr * decay))
+def adam_minimize(value_and_grad, theta0, iters, T, lr=1e-2, decay=1e-2, eps=1e-8):
+    opt = optax.adam(optax.exponential_decay(lr, int(iters), decay, end_value=lr * decay), eps=float(eps))
     state = opt.init(theta0)
     theta, best_val, best_theta = theta0, np.inf, theta0
     for _ in range(int(iters)):
@@ -96,7 +96,7 @@ def prolong(theta):
     return jnp.repeat(jnp.asarray(theta), 2)
 
 
-def run_ladder(kind, p, beta, levels, iters, lr=1e-2):
+def run_ladder(kind, p, beta, levels, iters, lr=1e-2, eps=1e-8):
     theta = jnp.zeros((int(levels[0]),), dtype=DEFAULT_DTYPE)
     out, elapsed = {}, 0.0
     for i, N in enumerate(int(n) for n in levels):
@@ -105,19 +105,19 @@ def run_ladder(kind, p, beta, levels, iters, lr=1e-2):
         vg = normalized_value_and_grad(kind, p, N, beta)
         jax.block_until_ready(vg(theta))
         t0 = time.perf_counter()
-        theta = adam_minimize(vg, theta, iters, bound_for(p, N), lr)
+        theta = adam_minimize(vg, theta, iters, bound_for(p, N), lr, eps=eps)
         theta.block_until_ready()
         elapsed += time.perf_counter() - t0
         out[N] = (theta, elapsed)
     return out
 
 
-def run_cold(kind, p, beta, N, iters, lr=1e-2):
+def run_cold(kind, p, beta, N, iters, lr=1e-2, eps=1e-8):
     vg = normalized_value_and_grad(kind, p, N, beta)
     theta0 = jnp.zeros((int(N),), dtype=DEFAULT_DTYPE)
     jax.block_until_ready(vg(theta0))
     t0 = time.perf_counter()
-    theta = adam_minimize(vg, theta0, iters, bound_for(p, N), lr)
+    theta = adam_minimize(vg, theta0, iters, bound_for(p, N), lr, eps=eps)
     theta.block_until_ready()
     return theta, time.perf_counter() - t0
 
