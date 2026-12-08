@@ -1,0 +1,381 @@
+{
+  "commit": "a1f91499aed51910cbbcd60d650fb1f62f8c5d82+ritz_adam_eps_load",
+  "baseline_artifact_commit": "6b4763ba09ceadcf561bfcfc87db49e7c782bc08",
+  "beta": 1.6981387835801958,
+  "split_counts": [
+    314,
+    67,
+    67
+  ],
+  "selection": "nearest stored val-protocol test exponent to 1.6974; smaller on a tie; seed 0",
+  "seed": 0,
+  "tau": 0.001,
+  "levels": [
+    2,
+    4,
+    8,
+    16,
+    32,
+    64
+  ],
+  "model": "single frozen final estimator checkpoint per p, byte-identical to N64",
+  "network": "2 x 32 tanh; beta, midpoint xi, log(xi + 1/N); centered logits and T*tanh; floored softmax",
+  "optimizer": "both: projected Adam, 1000 iterations/level, lr 0.01 exponentially to 0.0001; adam_eps=1e-20; best objective iterate; normalize by absolute uniform objective; duplicate logits for continuation",
+  "solver": "dense Cholesky; clamped, C^(p-1), essential left, Neumann right; p+1 GL stiffness, analytic monomial load",
+  "patch": {
+    "file": "ritz_adam_eps_load.patch",
+    "applied_to": "1D/src (alg1_ladder.py, discretization.py, ritz_loss.py)",
+    "adam_eps": 1e-20,
+    "ritz_load": "assemble_reduced_system_accurate_load_from_cache in ritz_energy",
+    "archived_errors": "data_results_v2/icelake/loss_ablation_v3"
+  },
+  "evaluation": "pointwise original composite GL 2p+2 with 20 geometric first-span subdivisions; independent SciPy BSpline GL24/48 x=b*t^8 on first span",
+  "schedule": {
+    "2": {
+      "2": {
+        "T": 2.0,
+        "h_min": 1e-07
+      },
+      "4": {
+        "T": 2.0,
+        "h_min": 1e-07
+      },
+      "8": {
+        "T": 2.0,
+        "h_min": 1e-07
+      },
+      "16": {
+        "T": 2.0,
+        "h_min": 1e-07
+      },
+      "32": {
+        "T": 2.0,
+        "h_min": 1e-07
+      },
+      "64": {
+        "T": 3.0,
+        "h_min": 1e-08
+      }
+    },
+    "3": {
+      "2": {
+        "T": 6.0,
+        "h_min": 1e-08
+      },
+      "4": {
+        "T": 6.0,
+        "h_min": 1e-08
+      },
+      "8": {
+        "T": 6.0,
+        "h_min": 1e-08
+      },
+      "16": {
+        "T": 6.0,
+        "h_min": 1e-08
+      },
+      "32": {
+        "T": 6.0,
+        "h_min": 1e-08
+      },
+      "64": {
+        "T": 6.0,
+        "h_min": 1e-08
+      }
+    }
+  },
+  "measured": {
+    "host": "hyperion-268",
+    "cpu": "Intel(R) Xeon(R) Platinum 8362 CPU @ 2.80GHz",
+    "platform": "Linux-4.18.0-553.146.1.el8_10.x86_64-x86_64-with-glibc2.28",
+    "python": "3.12.16 (main, Oct 26 2026, 11:37:43) [GCC 15.3.0]",
+    "jax": "0.5.2",
+    "jaxlib": "0.5.1",
+    "optax": "0.2.4",
+    "numpy": "2.1.3",
+    "scipy": "1.14.1",
+    "backend": "cpu",
+    "x64": true,
+    "affinity": [
+      57,
+      58,
+      59,
+      60
+    ],
+    "environment": {
+      "SLURM_JOB_ID": "8566285",
+      "SLURM_CPUS_PER_TASK": "4",
+      "OMP_NUM_THREADS": "4",
+      "OPENBLAS_NUM_THREADS": "4",
+      "MKL_NUM_THREADS": "4",
+      "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false",
+      "JAX_PLATFORMS": "cpu"
+    }
+  },
+  "artifacts": {
+    "2": {
+      "sha256": {
+        "data_results/singular/p2/metadata_p2_seed0.json": "bcbe1fe27bf528fc1439fd957bbb52cf41e83cace0e388c42ce512d51e113bfd",
+        "data_results/singular/p2/eval_val/metadata_eval_p2_seed0.json": "d7d1bdae752ef3077642a6ca88a82fc503a6fddcb3524c802dec6e0febd9fd21",
+        "data_results/singular/p2/eval_val/summary_p2_seed0.csv": "f79626a9363e71941d6b883323aa35fc167c3e666c0a21df6a0206a652016521",
+        "data_results/singular/p2/checkpoints/p2_seed0/checkpoint_final.npz": "3b08d270ead924c8aca5fb9c61708eadd669f77f2399395f0c1a605b20ff2777"
+      },
+      "original_training": {
+        "p": 2,
+        "seed": 0,
+        "smoke": false,
+        "protocol": "val",
+        "split_seed": 20240601,
+        "uniform_init": false,
+        "evaluation": "v2",
+        "corrector_max_iter": 0,
+        "run_corrector": false,
+        "tau_global": null,
+        "git_hash": "unknown",
+        "platform": "Linux-4.18.0-553.el8_10.x86_64-x86_64-with-glibc2.28",
+        "python": "3.10.20 | packaged by conda-forge | (main, Mar  5 2026, 16:42:22) [GCC 14.3.0]",
+        "device": "cpu",
+        "elapsed_sec": 7323.753464208916,
+        "training_elapsed_sec": 320.9209575848654,
+        "levels_done": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64
+        ],
+        "eval_levels": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "continuation_levels": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64
+        ]
+      },
+      "original_evaluation": {
+        "p": 2,
+        "seed": 0,
+        "mode": "eval_singular",
+        "protocol": "val",
+        "n_test_betas": 67,
+        "test_set_seed_independent": true,
+        "remediation_task": "T5 (audit D9)",
+        "tau_global": null,
+        "no_tau": false,
+        "checkpoint": "data_results/singular/p2/checkpoints/p2_seed0/checkpoint_final.npz",
+        "git_hash": "98dea9df5ce6086ad038eab27e8ea8f45260943b",
+        "platform": "macOS-26.5-arm64-arm-64bit",
+        "python": "3.12.13 | packaged by conda-forge | (main, Mar  5 2026, 17:06:14) [Clang 19.1.7 ]",
+        "device": "cpu",
+        "elapsed_sec": 113.67993375000015,
+        "eval_levels": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "n_summary_rows": 1072,
+        "record_history": false,
+        "corrector_budget_override": 0
+      },
+      "checkpoint_load_s": 0.10439894441515207,
+      "timing_replica": {
+        "p": 2,
+        "seed": 0,
+        "smoke": false,
+        "protocol": "val",
+        "split_seed": 20240601,
+        "uniform_init": false,
+        "evaluation": "v2",
+        "corrector_max_iter": 0,
+        "run_corrector": false,
+        "tau_global": null,
+        "git_hash": "unknown",
+        "platform": "Linux-4.18.0-553.146.1.el8_10.x86_64-x86_64-with-glibc2.28",
+        "python": "3.12.16 (main, Oct 26 2026, 11:37:43) [GCC 15.3.0]",
+        "device": "auto",
+        "elapsed_sec": 168.71879091800656,
+        "training_elapsed_sec": 167.0288337499951,
+        "levels_done": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64
+        ],
+        "eval_levels": [],
+        "continuation_levels": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64
+        ],
+        "loss": "eta",
+        "input_encoding": "log",
+        "peak_rss_mb": 1032.94921875,
+        "hardware": {
+          "platform": "Linux-4.18.0-553.146.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "machine": "x86_64",
+          "processor": "x86_64",
+          "cpu_count": 64,
+          "slurm_cpus": "4",
+          "host": "hyperion-271",
+          "cpu_model": "Intel(R) Xeon(R) Platinum 8362 CPU @ 2.80GHz"
+        }
+      },
+      "replica_weights_identical": false,
+      "replica_sha256": "db00c75a3d9052f94e3727f4e9f3b0ac7f2af755c91b0cd3117338549b8b9c70"
+    },
+    "3": {
+      "sha256": {
+        "data_results/singular/p3/metadata_p3_seed0.json": "6970e416e845e2ac3e12bb17d54233ce75648087c1ce4773f454ef86c6aae786",
+        "data_results/singular/p3/eval_val/metadata_eval_p3_seed0.json": "e6684c0f972dada03b5e8e2a3ca6ba59eedf27071cfac88a70d98f1bb9b93597",
+        "data_results/singular/p3/eval_val/summary_p3_seed0.csv": "3016baed4413cd909e6eb8a1498f21e2a508f1f791bfd83aca5982c9dd6d87f1",
+        "data_results/singular/p3/checkpoints/p3_seed0/checkpoint_final.npz": "fa774b0fc7d2610686622052b91691583672cff963069a826b3562edc3dc22af"
+      },
+      "original_training": {
+        "p": 3,
+        "seed": 0,
+        "smoke": false,
+        "protocol": "val",
+        "split_seed": 20240601,
+        "uniform_init": false,
+        "evaluation": "v2",
+        "corrector_max_iter": 0,
+        "run_corrector": false,
+        "tau_global": null,
+        "git_hash": "unknown",
+        "platform": "Linux-4.18.0-553.el8_10.x86_64-x86_64-with-glibc2.28",
+        "python": "3.10.20 | packaged by conda-forge | (main, Mar  5 2026, 16:42:22) [GCC 14.3.0]",
+        "device": "cpu",
+        "elapsed_sec": 9578.984623923025,
+        "training_elapsed_sec": 461.64357307303,
+        "levels_done": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64
+        ],
+        "eval_levels": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "continuation_levels": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64
+        ]
+      },
+      "original_evaluation": {
+        "p": 3,
+        "seed": 0,
+        "mode": "eval_singular",
+        "protocol": "val",
+        "n_test_betas": 67,
+        "test_set_seed_independent": true,
+        "remediation_task": "T5 (audit D9)",
+        "tau_global": null,
+        "no_tau": false,
+        "checkpoint": "data_results/singular/p3/checkpoints/p3_seed0/checkpoint_final.npz",
+        "git_hash": "98dea9df5ce6086ad038eab27e8ea8f45260943b",
+        "platform": "macOS-26.5-arm64-arm-64bit",
+        "python": "3.12.13 | packaged by conda-forge | (main, Mar  5 2026, 17:06:14) [Clang 19.1.7 ]",
+        "device": "cpu",
+        "elapsed_sec": 243.56969237500016,
+        "eval_levels": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "n_summary_rows": 1072,
+        "record_history": false,
+        "corrector_budget_override": 0
+      },
+      "checkpoint_load_s": 0.002282872796058655,
+      "timing_replica": {
+        "p": 3,
+        "seed": 0,
+        "smoke": false,
+        "protocol": "val",
+        "split_seed": 20240601,
+        "uniform_init": false,
+        "evaluation": "v2",
+        "corrector_max_iter": 0,
+        "run_corrector": false,
+        "tau_global": null,
+        "git_hash": "unknown",
+        "platform": "Linux-4.18.0-553.146.1.el8_10.x86_64-x86_64-with-glibc2.28",
+        "python": "3.12.16 (main, Oct 26 2026, 11:37:43) [GCC 15.3.0]",
+        "device": "auto",
+        "elapsed_sec": 248.48579539405182,
+        "training_elapsed_sec": 246.96485043596476,
+        "levels_done": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64
+        ],
+        "eval_levels": [],
+        "continuation_levels": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64
+        ],
+        "loss": "eta",
+        "input_encoding": "log",
+        "peak_rss_mb": 1446.015625,
+        "hardware": {
+          "platform": "Linux-4.18.0-553.146.1.el8_10.x86_64-x86_64-with-glibc2.28",
+          "machine": "x86_64",
+          "processor": "x86_64",
+          "cpu_count": 64,
+          "slurm_cpus": "4",
+          "host": "hyperion-268",
+          "cpu_model": "Intel(R) Xeon(R) Platinum 8362 CPU @ 2.80GHz"
+        }
+      },
+      "replica_weights_identical": false,
+      "replica_sha256": "cd4c33fc2f90092733a9cab763fb28a8b65e0b92bdbd864eb6c8b3df37c7610e"
+    }
+  }
+}
