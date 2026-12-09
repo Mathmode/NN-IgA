@@ -1,0 +1,44 @@
+\documentclass[11pt,tikz,border=2pt]{standalone}
+\usepackage{pgfplots}
+\usepackage{amsmath}
+\pgfplotsset{compat=1.18}
+\pgfplotsset{
+  table/col sep=comma,
+  every axis/.append style={tick label style={font=\footnotesize}, label style={font=\footnotesize},
+    legend style={font=\tiny,draw=none,fill=white,fill opacity=0.8,text opacity=1,cells={anchor=west},
+      inner sep=2pt,row sep=-1pt,nodes={scale=0.9,transform shape}}, line width=0.9pt, grid=none},
+  /series/.is family,
+  /series/online/.style={blue,mark=square,solid,line width=1.1pt,mark size=2.2pt},
+  /series/alg1/.style={orange!90!black,mark=o,solid,line width=1.1pt,mark size=2.6pt},
+  /series/train/.style={green!50!black,mark=triangle,solid,line width=1.1pt,mark size=2.6pt}
+}
+\begin{filecontents*}[overwrite]{cost_scaling_p3.csv}
+n,online_s,alg1_iter_s,train_per_sample_s
+4,4.692011e-05,1.421088e-03,4.759648e-04
+6,5.813561e-05,1.439288e-03,5.506936e-04
+10,8.530487e-05,1.613833e-03,6.955644e-04
+18,1.097854e-04,1.843138e-03,8.533860e-04
+34,1.922597e-04,1.994664e-03,1.275266e-03
+66,3.506592e-04,2.743664e-03,2.297506e-03
+130,8.158302e-04,4.614662e-03,4.406715e-03
+258,1.933688e-03,9.661848e-03,1.137530e-02
+514,4.443250e-03,2.112983e-02,2.619531e-02
+1026,1.498033e-02,5.802134e-02,7.571692e-02
+2050,6.693711e-02,1.349454e-01,1.415619e-01
+4098,2.495805e-01,3.336952e-01,3.502530e-01
+\end{filecontents*}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[width=0.65\textwidth,height=0.5\textwidth,xlabel={free DOFs $n$},ylabel={time (s)},
+  xmode=log,ymode=log,log basis x=10,xmin=2.0,xmax=10000.0,ymin=1e-05,ymax=1.0,legend pos=north west]
+\addplot[/series/train] table[x=n,y=train_per_sample_s]{cost_scaling_p3.csv};
+\addlegendentry{training step, per sample}
+\addplot[/series/alg1] table[x=n,y=alg1_iter_s]{cost_scaling_p3.csv};
+\addlegendentry{Algorithm~1, one iteration}
+\addplot[/series/online] table[x=n,y=online_s]{cost_scaling_p3.csv};
+\addlegendentry{online prediction}
+\addplot[gray,dashed,line width=1.0pt,domain=133.185:5327.400000000001,samples=2]{5.388175e-09*x^2};
+\addlegendentry{$\mathcal{O}(n^{2})$}
+\end{axis}
+\end{tikzpicture}
+\end{document}

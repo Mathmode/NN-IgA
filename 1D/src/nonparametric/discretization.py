@@ -207,6 +207,36 @@ def assemble_reduced_system_from_cache(
     return k_full[1:, 1:], f_full[1:]
 
 
+LOAD_GAUSS_POINTS = 24
+
+
+@functools.partial(jax.jit, static_argnames=("degree", "n_points"))
+def assemble_reduced_system_accurate_load_from_cache(
+    cache: PowerEvalCache,
+    degree: int,
+    beta: float = BETA,
+    n_points: int = LOAD_GAUSS_POINTS,
+) -> tuple[Array, Array]:
+    k_ff, f_mono = assemble_reduced_system_from_cache(cache, degree, beta)
+    dtype = cache.knots.dtype
+    beta_t = jnp.asarray(beta, dtype=dtype)
+    alpha = beta_t - 2.0
+    forcing_coeff = beta_t * (1.0 - beta_t)
+    xq, wq = rule_gl_on_elements(cache.a, cache.b, int(n_points))
+    basis_q, _dbasis_q, _d2basis_q = basis_batch(xq, cache.windows, degree)
+    f_gauss = forcing_coeff * jnp.einsum("eq,eqj->ej", wq * xq ** alpha, basis_q)
+    coeffs_x = basis_poly_coeffs_in_x(cache, degree)
+    k = jnp.arange(int(degree) + 1, dtype=dtype)
+    moments = monomial_integral(cache.a[:, None], cache.b[:, None], alpha + k[None, :])
+    f_exact0 = forcing_coeff * jnp.einsum("ekj,ek->ej", coeffs_x, moments)
+    f_loc = jnp.where((cache.a == 0.0)[:, None], f_exact0, f_gauss)
+    n_basis = cache.active_ids.shape[0] + int(degree)
+    f_full = jnp.zeros((n_basis,), dtype=dtype)
+    f_full = f_full.at[cache.active_ids.reshape(-1)].add(f_loc.reshape(-1))
+    f_full = f_full.at[-1].add(beta_t)
+    return k_ff, f_full[1:]
+
+
 @functools.partial(jax.jit, static_argnames=("degree", "quadrature_order"))
 def assemble_reduced_system(
     theta: Array,
@@ -282,6 +312,7 @@ __all__ = [
     "build_eval_cache",
     "basis_poly_coeffs_in_x",
     "assemble_reduced_system_from_cache",
+    "assemble_reduced_system_accurate_load_from_cache",
     "assemble_reduced_system",
     "solve_state",
     "expand_dirichlet_zero",

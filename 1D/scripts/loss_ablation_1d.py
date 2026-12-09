@@ -13,6 +13,14 @@ Usage:
     python 1D/scripts/loss_ablation_1d.py --part alg1 --beta-range 0 9 --tag chunk0
     python 1D/scripts/loss_ablation_1d.py --part networks
     python 1D/scripts/loss_ablation_1d.py --part pilot --iters 3000
+    python 1D/scripts/loss_ablation_1d.py --part alg1 --adam-eps 1e-20 --out-dir data_results_v2/loss_ablation_eps20
+
+--adam-eps sets the epsilon of Adam in Algorithm 1 (default 1e-8, as in optax). The
+normalized Ritz objective J/|J_unif| is dominated by the constant J(u): its mesh-dependent
+part is 1/2|u-u_h|^2, so at fine levels its gradients (1e-9 to 1e-11) fall below eps=1e-8
+and Adam stalls. With eps=1e-20 the updates are invariant to the scale of the objective.
+The Ritz energy uses an accurate load vector (assemble_reduced_system_accurate_load_from_cache):
+with the global-monomial load, its errors (~1e-13) exceed 1/2|u-u_h|^2 for p=3 at N=64.
 """
 from __future__ import annotations
 
@@ -53,14 +61,15 @@ def test_betas(limit=None):
     return tb if limit is None else tb[np.linspace(0, len(tb) - 1, int(limit)).round().astype(int)]
 
 
-def part_alg1(ps, betas, iters, levels):
+def part_alg1(ps, betas, iters, levels, eps=1e-8):
     rows = []
     for p in ps:
         for b in betas:
             for kind in ("eta", "ritz"):
-                for N, (theta, t) in run_ladder(kind, p, b, levels, iters).items():
+                for N, (theta, t) in run_ladder(kind, p, b, levels, iters, eps=eps).items():
                     e, eta = metrics(theta, p, N, b)
-                    rows.append(dict(p=p, beta=float(b), N=N, method=f"alg1-{kind}", err=e, eta=eta, time_s=t))
+                    rows.append(dict(p=p, beta=float(b), N=N, method=f"alg1-{kind}", err=e, eta=eta, time_s=t,
+                                     adam_eps=eps))
             for N in levels:
                 e, eta = metrics(np.zeros(N), p, N, b)
                 rows.append(dict(p=p, beta=float(b), N=N, method="uniform", err=e, eta=eta, time_s=0.0))
@@ -68,12 +77,12 @@ def part_alg1(ps, betas, iters, levels):
     return pd.DataFrame(rows)
 
 
-def part_pilot(ps, betas, iters, N):
+def part_pilot(ps, betas, iters, N, eps=1e-8):
     rows = []
     for p in ps:
         for b in betas:
             for kind in ("eta", "ritz"):
-                theta, t = run_cold(kind, p, b, N, iters)
+                theta, t = run_cold(kind, p, b, N, iters, eps=eps)
                 e, eta = metrics(theta, p, N, b)
                 rows.append(dict(p=p, beta=float(b), N=N, method=f"alg1-cold-{kind}", err=e, eta=eta, time_s=t))
     return pd.DataFrame(rows)
@@ -108,6 +117,7 @@ def main():
     ap.add_argument("--tag", default="")
     ap.add_argument("--variants", nargs="+", default=["net-eta", "net-ritz"])
     ap.add_argument("--out-dir", default="data_results_v2/loss_ablation")
+    ap.add_argument("--adam-eps", type=float, default=1e-8)
     args = ap.parse_args()
     out = REPO / args.out_dir
     out.mkdir(parents=True, exist_ok=True)
@@ -115,10 +125,10 @@ def main():
         betas = test_betas(args.n_betas)
         if args.beta_range:
             betas = betas[args.beta_range[0]:args.beta_range[1]]
-        df = part_alg1(args.p, betas, args.iters, tuple(CONTINUATION_LEVELS))
+        df = part_alg1(args.p, betas, args.iters, tuple(CONTINUATION_LEVELS), eps=args.adam_eps)
         name = f"exp1_alg1_ladder{('_' + args.tag) if args.tag else ''}.csv"
     elif args.part == "pilot":
-        df = part_pilot(args.p, test_betas(args.n_betas or 3), args.iters, 16)
+        df = part_pilot(args.p, test_betas(args.n_betas or 3), args.iters, 16, eps=args.adam_eps)
         name = "exp1_alg1_cold_N16.csv"
     else:
         df = part_networks(args.p, test_betas(args.n_betas), tuple(EVAL_LEVELS), args.variants)
