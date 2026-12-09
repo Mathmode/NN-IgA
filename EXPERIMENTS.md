@@ -70,3 +70,10 @@ python 1D/scripts/cost_scaling_fig.py --csv data_results_v2/icelake/cost_scaling
 `slurm_v2/cost_scaling_1d.sbatch` runs one array task per degree with the
 environment of the Table 6 timings. The stored CSVs come from Hyperion job 8570387
 (Intel Xeon Platinum 8362, four cores).
+
+Sign convention: the code maps the saturated network output `q` to element sizes
+through `h_min + scale * softmax(q)` (`1D/src/nonparametric/knots.py`), so larger
+outputs give larger elements. The revised paper calls the network output a
+mesh-density field and writes Eq. (27) with `softmax(-q)`, so that larger values
+give smaller elements. The two conventions differ only by the sign of the last
+network layer and give identical meshes.
